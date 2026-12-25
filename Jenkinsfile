@@ -1,5 +1,6 @@
 pipeline {
   agent any
+    triggers { pollSCM('H/2 * * * *') }
   environment {
     HOME = '/root'
     REG  = '804047848576.dkr.ecr.ap-south-1.amazonaws.com'
