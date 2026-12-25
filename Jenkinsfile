@@ -1,22 +1,24 @@
 pipeline {
   agent any
-    triggers { pollSCM('H/2 * * * *') }
+  triggers { pollSCM('H/2 * * * *') }
   environment {
     HOME = '/root'
     REG  = '804047848576.dkr.ecr.ap-south-1.amazonaws.com'
   }
   stages {
-    stage('Build va push') {
+    stage('Build va deploy') {
+      when {
+        anyOf {
+          changeset 'web/**'
+          triggeredBy 'UserIdCause'
+        }
+      }
       steps {
         sh '''
           aws ecr get-login-password --region ap-south-1 | docker login -u AWS --password-stdin $REG
           docker build --platform linux/amd64 -t $REG/landing-web:$BUILD_NUMBER web
           docker push $REG/landing-web:$BUILD_NUMBER
         '''
-      }
-    }
-    stage('Doi tag trong Git') {
-      steps {
         withCredentials([usernamePassword(credentialsId: 'github-token', usernameVariable: 'GU', passwordVariable: 'GT')]) {
           sh '''
             sed -i "s|landing-web:.*|landing-web:$BUILD_NUMBER|" app/landing-web.yaml
