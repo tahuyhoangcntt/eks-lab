@@ -12,6 +12,6 @@ spec:
     spec:
       containers:
         - name: nginx
-          image: 804047848576.dkr.ecr.ap-south-1.amazonaws.com/landing-web:3
+          image: 804047848576.dkr.ecr.ap-south-1.amazonaws.com/landing-web:4
           ports:
             - containerPort: 80
